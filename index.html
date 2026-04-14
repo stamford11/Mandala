@@ -1,418 +1,281 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prajwal • Living Mandala</title>
+    <title>Prajwal Khatri • Living Mandala</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Instrument+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap');
-        
-        :root {
-            --mandala-gold: #D4AF37;
-            --mandala-red: #9F1239;
-            --mandala-teal: #0F766E;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Instrument+Sans:wght@300;400;500;600&display=swap');
         
         body {
             font-family: 'Instrument Sans', system-ui, sans-serif;
-            background: #0A0A0A;
-            color: #F5F5F5;
-            overflow-x: hidden;
+            background: #050505;
+            color: #f5f5f5;
+            overflow: hidden;
         }
+        .title-font { font-family: 'Playfair Display', serif; }
         
-        .title-font {
-            font-family: 'Playfair Display', serif;
-        }
-
-        .mandala-container {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 520px;
-            height: 520px;
-            z-index: 10;
-            filter: drop-shadow(0 0 80px rgba(212, 175, 55, 0.6));
-        }
-
-        .layer {
+        .mandala-canvas { filter: drop-shadow(0 0 120px rgba(212, 175, 55, 0.7)); }
+        
+        .petal {
             transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
         }
-
-        .petal {
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        .petal:hover {
+            transform: scale(1.12) rotate(12deg) !important;
+            filter: brightness(1.4) hue-rotate(10deg);
         }
         
-        .petal:hover {
-            transform: scale(1.15) rotate(8deg);
-            filter: brightness(1.3);
+        .content-card {
+            animation: bloomIn 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
         }
-
-        .unfolded {
-            animation: unfold 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        
+        @keyframes bloomIn {
+            from { opacity: 0; transform: scale(0.7) translateY(60px); filter: blur(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
         }
-
-        @keyframes unfold {
-            from { opacity: 0; transform: translateY(40px) scale(0.92); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .particle {
-            position: absolute;
-            border-radius: 50%;
-            pointer-events: none;
-            animation: particleFloat 25s linear infinite;
-        }
-
-        @keyframes particleFloat {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            100% { transform: translate(var(--x), var(--y)) rotate(720deg); }
-        }
-
-        .glow {
-            text-shadow: 0 0 20px rgb(212 175 55);
-        }
+        
+        .glow-gold { text-shadow: 0 0 60px #D4AF37, 0 0 120px #9F1239; }
     </style>
 </head>
-<body class="min-h-screen bg-black text-white">
-    <!-- Background particles -->
-    <div id="bg-particles" class="fixed inset-0 pointer-events-none z-0"></div>
+<body class="min-h-screen relative">
 
-    <div class="relative z-20 min-h-screen flex flex-col">
-        <!-- Header -->
-        <header class="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-xl">
-            <div class="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-rose-600"></div>
-                    <span class="title-font text-2xl tracking-tighter">Prajwal Khatri</span>
-                </div>
-                <nav class="flex gap-8 text-sm uppercase tracking-widest font-medium">
-                    <a href="#roots" onclick="navigateToLayer(0)" class="hover:text-amber-400 transition-colors">Roots</a>
-                    <a href="#journey" onclick="navigateToLayer(1)" class="hover:text-amber-400 transition-colors">Journey</a>
-                    <a href="#nyc" onclick="navigateToLayer(2)" class="hover:text-amber-400 transition-colors">NYC Now</a>
-                    <a href="#vision" onclick="navigateToLayer(3)" class="hover:text-amber-400 transition-colors">Vision</a>
-                </nav>
-                <a href="https://x.com/Prazzwal_Khatri" target="_blank" 
-                   class="px-6 py-2.5 border border-white/30 hover:border-amber-400 rounded-full text-sm transition-all hover:scale-105">
-                    Connect on X →
-                </a>
+    <!-- Deep background -->
+    <div class="fixed inset-0 bg-[radial-gradient(at_50%_30%,#1a0f0f_0%,#050505_70%)]"></div>
+    <div id="bg-particles" class="fixed inset-0 pointer-events-none"></div>
+
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <!-- Top nav -->
+        <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-8 border-b border-white/10 bg-black/60 backdrop-blur-xl">
+            <div class="flex items-center gap-4">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 via-rose-500 to-teal-400"></div>
+                <span class="title-font text-3xl tracking-tighter">Prajwal</span>
             </div>
-        </header>
-
-        <main class="flex-1 flex items-center justify-center pt-24 pb-20 relative">
-            <!-- Central Mandala -->
-            <div id="mandala" class="mandala-container">
-                <canvas id="mandala-canvas" width="520" height="520" class="cursor-pointer"></canvas>
+            <div class="flex gap-10 text-sm uppercase tracking-widest font-medium text-white/70">
+                <a onclick="openLayer(0)" class="hover:text-amber-400 cursor-pointer transition-colors">Roots</a>
+                <a onclick="openLayer(1)" class="hover:text-amber-400 cursor-pointer transition-colors">Journey</a>
+                <a onclick="openLayer(2)" class="hover:text-amber-400 cursor-pointer transition-colors">NYC</a>
+                <a onclick="openLayer(3)" class="hover:text-amber-400 cursor-pointer transition-colors">Vision</a>
             </div>
+            <a href="https://x.com/Prazzwal_Khatri" target="_blank" class="px-7 py-3 border border-amber-400/30 hover:border-amber-400 rounded-2xl text-sm transition-all hover:bg-amber-400 hover:text-black">Connect on X</a>
+        </nav>
 
-            <!-- Floating Labels -->
-            <div class="absolute inset-0 pointer-events-none">
-                <!-- Inner Core -->
-                <div onclick="expandLayer(0)" 
-                     class="absolute left-1/2 top-[28%] -translate-x-1/2 petal bg-black/80 backdrop-blur-md border border-amber-400/30 rounded-2xl px-6 py-3 text-sm w-52 text-center pointer-events-auto">
-                    <div class="text-amber-400 text-xs tracking-widest mb-1">INNER CORE</div>
-                    <div class="title-font text-lg">Nepali Roots</div>
+        <main class="flex-1 flex items-center justify-center relative">
+            <!-- The Sacred Mandala -->
+            <div class="relative">
+                <canvas id="mandala-canvas" width="680" height="680" class="mandala-canvas cursor-pointer"></canvas>
+                
+                <!-- Floating Petal Labels -->
+                <div onclick="openLayer(0)" class="petal absolute -top-6 left-1/2 -translate-x-1/2 bg-black/80 backdrop-blur-xl border border-amber-400/40 text-center rounded-3xl px-8 py-5 w-56 pointer-events-auto">
+                    <div class="text-amber-400 text-xs tracking-[2px]">INNER CORE</div>
+                    <div class="title-font text-2xl mt-1">Nepali Roots</div>
                 </div>
                 
-                <!-- Middle Ring -->
-                <div onclick="expandLayer(1)" 
-                     class="absolute left-[18%] top-[48%] -translate-x-1/2 petal bg-black/80 backdrop-blur-md border border-teal-400/30 rounded-2xl px-6 py-3 text-sm w-52 text-center pointer-events-auto">
-                    <div class="text-teal-400 text-xs tracking-widest mb-1">MIDDLE RING</div>
-                    <div class="title-font text-lg">Corporate Journey</div>
+                <div onclick="openLayer(1)" class="petal absolute left-[-80px] top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-xl border border-teal-400/40 text-center rounded-3xl px-8 py-5 w-56 pointer-events-auto">
+                    <div class="text-teal-400 text-xs tracking-[2px]">MIDDLE RING</div>
+                    <div class="title-font text-2xl mt-1">Corporate Journey</div>
                 </div>
                 
-                <!-- Outer Petals -->
-                <div onclick="expandLayer(2)" 
-                     class="absolute right-[18%] top-[48%] translate-x-1/2 petal bg-black/80 backdrop-blur-md border border-rose-400/30 rounded-2xl px-6 py-3 text-sm w-52 text-center pointer-events-auto">
-                    <div class="text-rose-400 text-xs tracking-widest mb-1">OUTER PETALS</div>
-                    <div class="title-font text-lg">NYC Life</div>
+                <div onclick="openLayer(2)" class="petal absolute right-[-80px] top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-xl border border-rose-400/40 text-center rounded-3xl px-8 py-5 w-56 pointer-events-auto">
+                    <div class="text-rose-400 text-xs tracking-[2px]">OUTER PETALS</div>
+                    <div class="title-font text-2xl mt-1">NYC Life</div>
                 </div>
                 
-                <div onclick="expandLayer(3)" 
-                     class="absolute left-1/2 bottom-[26%] -translate-x-1/2 petal bg-black/80 backdrop-blur-md border border-purple-400/30 rounded-2xl px-6 py-3 text-sm w-52 text-center pointer-events-auto">
-                    <div class="text-purple-400 text-xs tracking-widest mb-1">FUTURE BLOOM</div>
-                    <div class="title-font text-lg">Vision 2030</div>
-                </div>
-            </div>
-
-            <!-- Content Panels -->
-            <div id="content-panel" class="absolute bottom-12 left-1/2 -translate-x-1/2 max-w-2xl w-full hidden">
-                <div id="panel-content" 
-                     class="bg-black/90 backdrop-blur-2xl border border-white/10 rounded-3xl p-10 shadow-2xl">
-                    <!-- Dynamic content injected by JS -->
+                <div onclick="openLayer(3)" class="petal absolute bottom-[-60px] left-1/2 -translate-x-1/2 bg-black/80 backdrop-blur-xl border border-purple-400/40 text-center rounded-3xl px-8 py-5 w-56 pointer-events-auto">
+                    <div class="text-purple-400 text-xs tracking-[2px]">FUTURE BLOOM</div>
+                    <div class="title-font text-2xl mt-1">2030 Vision</div>
                 </div>
             </div>
         </main>
+    </div>
 
-        <!-- Footer -->
-        <footer class="fixed bottom-0 left-0 right-0 text-center py-8 text-xs tracking-widest text-white/40 z-50">
-            A living digital mandala • Kathmandu → New York City • 2026
-        </footer>
+    <!-- Content Overlay -->
+    <div id="content-overlay" class="fixed inset-0 bg-black/95 hidden flex items-center justify-center z-50">
+        <div id="content-card" class="content-card max-w-2xl mx-6 bg-zinc-950 border border-amber-400/20 rounded-3xl p-12 relative">
+            <button onclick="closeContent()" class="absolute top-8 right-8 text-4xl text-white/40 hover:text-white transition-colors">×</button>
+            <div id="dynamic-content"></div>
+        </div>
     </div>
 
     <script>
-        // Tailwind script already loaded via CDN
-        function initTailwind() {
-            // Already configured via CDN
-        }
-
-        // Three.js Mandala Scene
-        let scene, camera, renderer;
-        let mandalaGroup;
-        let angle = 0;
+        // =============== THREE.JS LIVING MANDALA ===============
+        let scene, camera, renderer, mandalaGroup;
+        let time = 0;
 
         function initMandala() {
             const canvas = document.getElementById('mandala-canvas');
-            renderer = new THREE.WebGLRenderer({ 
-                canvas: canvas, 
-                antialias: true,
-                alpha: true 
-            });
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.setSize(520, 520);
+            renderer.setSize(680, 680);
 
             scene = new THREE.Scene();
-            camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-            camera.position.z = 4.5;
+            camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
+            camera.position.z = 5.2;
 
-            // Mandala group
             mandalaGroup = new THREE.Group();
             scene.add(mandalaGroup);
 
-            // Create layered geometry
-            const layers = 7;
-            for (let i = 0; i < layers; i++) {
-                const radius = 1.2 - (i * 0.12);
-                const geometry = new THREE.TorusGeometry(radius, 0.04, 32, 64);
+            // Multiple layered toruses + sacred geometry
+            const colors = [0xD4AF37, 0x9F1239, 0x0F766E, 0x6B21A8];
+            
+            for (let layer = 0; layer < 12; layer++) {
+                const radius = 1.8 - layer * 0.13;
+                const geometry = new THREE.TorusGeometry(radius, 0.035, 48, 128);
                 const material = new THREE.MeshBasicMaterial({
-                    color: i % 2 === 0 ? 0xD4AF37 : 0x9F1239,
+                    color: colors[layer % colors.length],
                     wireframe: true,
                     transparent: true,
-                    opacity: 0.75 - (i * 0.08)
+                    opacity: 0.65 - layer * 0.04
                 });
                 const torus = new THREE.Mesh(geometry, material);
-                torus.rotation.x = Math.random() * 0.2;
+                torus.rotation.x = layer * 0.1;
                 mandalaGroup.add(torus);
             }
 
-            // Central glowing core
-            const coreGeo = new THREE.SphereGeometry(0.28, 32, 32);
-            const coreMat = new THREE.MeshBasicMaterial({
-                color: 0xF5F5F5,
-                transparent: true,
-                opacity: 0.9
-            });
-            const core = new THREE.Mesh(coreGeo, coreMat);
+            // Central glowing orb
+            const core = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 64, 64),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
+            );
             mandalaGroup.add(core);
 
-            // Particle system simulation with sprites
-            for (let i = 0; i < 80; i++) {
-                const spriteMat = new THREE.SpriteMaterial({
-                    color: 0xD4AF37,
-                    transparent: true,
-                    opacity: 0.6
-                });
-                const sprite = new THREE.Sprite(spriteMat);
-                sprite.scale.set(0.05, 0.05, 1);
+            // Floating luminous particles
+            for (let i = 0; i < 120; i++) {
+                const sprite = new THREE.Sprite(
+                    new THREE.SpriteMaterial({
+                        color: 0xD4AF37,
+                        transparent: true,
+                        opacity: Math.random() * 0.6 + 0.3
+                    })
+                );
+                sprite.scale.set(0.08, 0.08, 1);
                 sprite.position.set(
-                    (Math.random() - 0.5) * 2.8,
-                    (Math.random() - 0.5) * 2.8,
-                    (Math.random() - 0.5) * 0.5
+                    (Math.random()-0.5)*4.2,
+                    (Math.random()-0.5)*4.2,
+                    (Math.random()-0.5)*1.5
                 );
                 mandalaGroup.add(sprite);
             }
 
-            animateMandala();
+            animate();
         }
 
-        function animateMandala() {
-            requestAnimationFrame(animateMandala);
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.008;
             
-            angle += 0.003;
-            mandalaGroup.rotation.z = angle * 0.4;
+            mandalaGroup.rotation.z = time * 0.18;
+            mandalaGroup.rotation.y = Math.sin(time * 0.3) * 0.12;
             
-            // Gentle breathing
-            const scale = 1 + Math.sin(Date.now() * 0.0015) * 0.03;
-            mandalaGroup.scale.set(scale, scale, scale);
+            const breathe = 1 + Math.sin(time * 1.8) * 0.035;
+            mandalaGroup.scale.set(breathe, breathe, breathe);
             
             renderer.render(scene, camera);
         }
 
-        // Content data
-        const layersContent = [
+        // =============== CONTENT LAYERS ===============
+        const layers = [
             {
                 title: "Nepali Roots",
-                subtitle: "Kathmandu Valley • Ancient Wisdom • Mountain Blood",
-                body: `
-                    <p class="text-lg leading-relaxed mb-6">Born in the shadow of the Himalayas, I grew up between ancient temples and modern dreams. The mandala is not decoration — it is memory. Every ring represents a lesson from my grandmother, every petal a story from the Bagmati river.</p>
-                    <div class="grid grid-cols-3 gap-4 text-center text-sm">
-                        <div class="bg-white/5 p-4 rounded-2xl">🏔️  Everest in my veins</div>
-                        <div class="bg-white/5 p-4 rounded-2xl">🪔  Dashain &amp; Tihar rituals</div>
-                        <div class="bg-white/5 p-4 rounded-2xl">📖  Stories of the Bodhisattvas</div>
-                    </div>
-                `
+                subtitle: "Kathmandu Valley • Himalayan Blood • Ancient Wisdom",
+                color: "amber",
+                content: `<p class="text-xl leading-relaxed">I was born where temples breathe and mountains whisper. The mandala is not just design — it is how I see the world: everything connected, everything sacred.</p>
+                <div class="mt-10 grid grid-cols-2 gap-6">
+                    <div class="bg-white/5 p-6 rounded-3xl">🏔️ Everest in my heartbeat</div>
+                    <div class="bg-white/5 p-6 rounded-3xl">🪔 Dashain rituals &amp; family stories</div>
+                </div>`
             },
             {
                 title: "Corporate Journey",
-                subtitle: "From Kathmandu to Global Tech • Strategy &amp; Systems",
-                body: `
-                    <p class="text-lg leading-relaxed mb-6">I translated cultural intuition into business value. Led cross-functional teams across continents, architected systems that scaled to millions of users, and always brought the mandala mindset: balance, precision, and interconnectedness.</p>
-                    <ul class="space-y-4 text-sm">
-                        <li class="flex gap-3"><span class="text-amber-400">→</span> Scaled product operations at Series C fintech</li>
-                        <li class="flex gap-3"><span class="text-amber-400">→</span> Built AI-powered decision platforms</li>
-                        <li class="flex gap-3"><span class="text-amber-400">→</span> Mentored 40+ engineers across Nepal &amp; US</li>
-                    </ul>
-                `
+                subtitle: "Strategy • Systems • Global Scale",
+                color: "teal",
+                content: `<p class="text-xl leading-relaxed">From Kathmandu to Silicon Valley and back, I’ve built and scaled products used by millions. I bring the precision of engineering and the intuition of Eastern philosophy to every table.</p>
+                <ul class="mt-8 space-y-4 text-lg">
+                    <li>→ Led product strategy at Series C fintech</li>
+                    <li>→ Built AI platforms that made complex decisions beautiful</li>
+                    <li>→ Mentored engineers across two continents</li>
+                </ul>`
             },
             {
                 title: "NYC Life",
-                subtitle: "Concrete Jungle • Creative Energy • Present Moment",
-                body: `
-                    <p class="text-lg leading-relaxed mb-6">New York City taught me how to dance between chaos and order. From morning runs along the Hudson to late-night coding sessions in Brooklyn, every day is a new petal unfolding.</p>
-                    <div class="flex flex-wrap gap-3">
-                        <div class="px-5 py-2 bg-white/5 rounded-3xl text-xs">Williamsburg rooftops</div>
-                        <div class="px-5 py-2 bg-white/5 rounded-3xl text-xs">MoMA meditation</div>
-                        <div class="px-5 py-2 bg-white/5 rounded-3xl text-xs">Nepali momos in Jackson Heights</div>
-                        <div class="px-5 py-2 bg-white/5 rounded-3xl text-xs">Jazz at Smalls</div>
-                    </div>
-                `
+                subtitle: "Concrete Rivers • Creative Chaos • Present Moment",
+                color: "rose",
+                content: `<p class="text-xl leading-relaxed">New York taught me how to hold both stillness and speed. Morning runs by the Hudson, momos in Jackson Heights, late-night coding with jazz playing — this is where my roots and future dance.</p>`
             },
             {
                 title: "Vision 2030",
-                subtitle: "Building Bridges Between Worlds",
-                body: `
-                    <p class="text-lg leading-relaxed mb-6">I see a future where ancient Eastern wisdom meets cutting-edge Western technology. A world where AI systems understand compassion as deeply as they understand code.</p>
-                    <p class="italic text-amber-400/80">"The next billion users deserve products rooted in dharma, not just data."</p>
-                    <div class="mt-8 pt-6 border-t border-white/10 flex justify-between text-sm">
-                        <div>Founder in residence</div>
-                        <div>AI + Cultural Intelligence</div>
-                        <div>Global impact through beauty</div>
-                    </div>
-                `
+                subtitle: "AI with Dharma • Beauty at Scale • East meets West",
+                color: "purple",
+                content: `<p class="text-xl leading-relaxed italic">"Technology should feel like coming home."</p>
+                <p class="mt-6">I’m building products that combine ancient wisdom with frontier technology — where compassion is part of the algorithm and beauty is a feature, not an afterthought.</p>`
             }
         ];
 
-        function expandLayer(index) {
-            const panel = document.getElementById('content-panel');
-            const content = document.getElementById('panel-content');
+        function openLayer(index) {
+            const overlay = document.getElementById('content-overlay');
+            const card = document.getElementById('dynamic-content');
             
-            content.innerHTML = `
-                <div class="flex justify-between items-start mb-8">
-                    <div>
-                        <div class="uppercase tracking-widest text-xs text-amber-400 mb-1">Layer ${index + 1}</div>
-                        <h2 class="title-font text-5xl tracking-tighter">${layersContent[index].title}</h2>
-                        <p class="text-amber-400/70">${layersContent[index].subtitle}</p>
-                    </div>
-                    <button onclick="closePanel()" 
-                            class="w-10 h-10 flex items-center justify-center text-2xl hover:bg-white/10 rounded-full transition-colors">×</button>
+            card.innerHTML = `
+                <div class="text-center mb-8">
+                    <div class="inline text-xs tracking-[3px] text-${layers[index].color}-400">LAYER ${index + 1}</div>
+                    <h2 class="title-font text-6xl tracking-tighter mt-3 mb-2">${layers[index].title}</h2>
+                    <p class="text-${layers[index].color}-400">${layers[index].subtitle}</p>
                 </div>
-                ${layersContent[index].body}
+                <div class="prose prose-invert text-lg leading-relaxed">
+                    ${layers[index].content}
+                </div>
             `;
-            
-            panel.classList.remove('hidden');
-            panel.classList.add('unfolded');
-            
-            // Gentle mandala pulse
-            mandalaGroup.scale.set(1.15, 1.15, 1.15);
-            setTimeout(() => {
-                mandalaGroup.scale.set(1, 1, 1);
-            }, 400);
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
         }
 
-        function closePanel() {
-            const panel = document.getElementById('content-panel');
-            panel.classList.add('hidden');
+        function closeContent() {
+            const overlay = document.getElementById('content-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
         }
 
-        function navigateToLayer(index) {
-            expandLayer(index);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Background floating particles
+        // Background particles
         function createBackgroundParticles() {
             const container = document.getElementById('bg-particles');
-            for (let i = 0; i < 45; i++) {
+            for (let i = 0; i < 80; i++) {
                 const p = document.createElement('div');
-                p.className = 'particle';
-                const size = Math.random() * 4 + 2;
-                p.style.width = `${size}px`;
-                p.style.height = `${size}px`;
-                p.style.background = `hsla(${Math.random()*60 + 20}, 80%, 70%, 0.3)`;
-                p.style.left = `${Math.random() * 100}vw`;
-                p.style.top = `${Math.random() * 100}vh`;
-                p.style.setProperty('--x', `${(Math.random() - 0.5) * 800}px`);
-                p.style.setProperty('--y', `${(Math.random() - 0.5) * 800}px`);
-                p.style.animationDuration = `${Math.random() * 60 + 40}s`;
-                p.style.animationDelay = `-${Math.random() * 80}s`;
+                p.className = 'absolute w-1 h-1 bg-amber-400 rounded-full';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = Math.random() * 100 + 'vh';
+                p.style.opacity = Math.random() * 0.25 + 0.1;
+                p.style.animation = `drift ${40 + Math.random() * 50}s linear infinite`;
                 container.appendChild(p);
             }
         }
 
-        // Mouse interaction with mandala
-        function addMouseInteraction() {
-            const canvas = document.getElementById('mandala-canvas');
-            canvas.addEventListener('mousemove', (e) => {
-                const rect = canvas.getBoundingClientRect();
-                const x = (e.clientX - rect.left) / rect.width - 0.5;
-                mandalaGroup.rotation.y = x * 0.6;
-            });
-            
-            canvas.addEventListener('click', () => {
-                // Random layer highlight
-                const randomLayer = Math.floor(Math.random() * 4);
-                expandLayer(randomLayer);
-            });
-        }
-
-        // Keyboard support
-        document.addEventListener('keydown', (e) => {
-            if (e.key === "Escape") {
-                closePanel();
-            }
+        // Mouse interaction
+        document.getElementById('mandala-canvas').addEventListener('mousemove', (e) => {
+            if (!mandalaGroup) return;
+            const rect = e.target.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            mandalaGroup.rotation.y = x * 0.8;
         });
 
-        // Initialize everything
-        window.onload = function() {
+        // Keyboard
+        document.addEventListener('keydown', e => {
+            if (e.key === "Escape") closeContent();
+        });
+
+        // Init everything
+        window.onload = () => {
             initMandala();
             createBackgroundParticles();
-            addMouseInteraction();
             
-            // Welcome message
+            // Welcome bloom
             setTimeout(() => {
-                const welcome = document.createElement('div');
-                welcome.style.position = 'fixed';
-                welcome.style.bottom = '120px';
-                welcome.style.left = '50%';
-                welcome.style.transform = 'translateX(-50%)';
-                welcome.style.background = 'rgba(212, 175, 55, 0.1)';
-                welcome.style.border = '1px solid rgba(212, 175, 55, 0.3)';
-                welcome.style.padding = '12px 32px';
-                welcome.style.borderRadius = '9999px';
-                welcome.style.fontSize = '13px';
-                welcome.style.whiteSpace = 'nowrap';
-                welcome.style.opacity = '0';
-                welcome.style.transition = 'all 1.2s cubic-bezier(0.23, 1, 0.32, 1)';
-                welcome.textContent = 'Move your mouse • Click the petals • Let it bloom';
-                document.body.appendChild(welcome);
-                
-                setTimeout(() => welcome.style.opacity = '1', 800);
-                setTimeout(() => welcome.style.opacity = '0', 4800);
+                console.log('%c🌸 Welcome to Prajwal Khatri’s Living Mandala 🌸', 'color:#D4AF37; font-size:14px; font-family:monospace');
             }, 1200);
-            
-            console.log('%c🌸 Prajwal Khatri — Digital Living Mandala v1.0 🌸', 'color:#D4AF37; font-family:monospace; font-size:11px');
         };
 
-        // Resize handler
-        window.addEventListener('resize', () => {
-            if (renderer) {
-                renderer.setSize(520, 520);
-            }
-        });
+        // Tailwind script already running via CDN
     </script>
 </body>
 </html>
